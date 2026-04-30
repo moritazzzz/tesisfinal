@@ -401,6 +401,16 @@ function AppContent() {
         
         // If final node, show celebration
         if (nodeIndex === totalNodes - 1) {
+            // Unlock next difficulty level
+            const difficultyToLevelMap = { [Difficulty.EASY]: 1, [Difficulty.MEDIUM]: 2, [Difficulty.HARD]: 3 };
+            const currentLevel = difficultyToLevelMap[selectedWorld];
+            const nextLevel = currentLevel + 1;
+            if (nextLevel <= 3 && !updatedProfile.unlockedLevels.includes(nextLevel)) {
+                updatedProfile.unlockedLevels = [...updatedProfile.unlockedLevels, nextLevel];
+                // Also update profile in the allProfiles list
+                setAllProfiles(prev => prev.map(p => p.id === updatedProfile.id ? updatedProfile : p));
+            }
+
             setShowCelebration(true);
             setTimeout(() => {
                 setShowCelebration(false);
@@ -617,11 +627,8 @@ function AppContent() {
         // The history is already saved in handleAnswer, but we ensure the final session record is precise
         saveSessionData();
 
-        setGameState(GameState.LOADING);
-        setAvatarSpeech("¡Un momento! Estoy preparando tu resumen de la sesión...");
-        const summary = await generateSessionSummary(currentUserProfile.nickname, currentSessionHistory);
-        setAvatarSpeech(summary);
         setGameState(GameState.SESSION_END);
+        setAvatarSpeech("¡Has completado tu tiempo de juego por hoy! Descansa y vuelve mañana para seguir aprendiendo.");
     } else {
         // Continue playing if time is not up yet
         setIsWaitingForContinue(false);
