@@ -46,11 +46,33 @@ const WorldSelectionScreen: React.FC<WorldSelectionScreenProps> = ({ onSelectWor
       textColor: 'text-purple-700',
       games: ['Completa la palabra', 'Letra faltante', 'Construye desde imagen'],
       requirement: 'Llega al nivel 5'
+    },
+    {
+      id: Difficulty.EXPERT,
+      levelIndex: 4,
+      title: 'Mundo Experto',
+      objective: 'Análisis y construcción compleja',
+      icon: <Trophy className="w-12 h-12 text-amber-500" />,
+      color: 'bg-amber-100 border-amber-300 hover:bg-amber-200',
+      textColor: 'text-amber-700',
+      games: ['Completa palabra', 'Construye desde imagen', 'Letra faltante'],
+      requirement: 'Llega al nivel 8'
+    },
+    {
+      id: Difficulty.MASTER,
+      levelIndex: 5,
+      title: 'Mundo Maestro',
+      objective: 'Maestría lingüística total',
+      icon: <Trophy className="w-12 h-12 text-yellow-600" />,
+      color: 'bg-yellow-100 border-yellow-300 hover:bg-yellow-200',
+      textColor: 'text-yellow-700',
+      games: ['Construye desde imagen'],
+      requirement: 'Llega al nivel 10'
     }
   ];
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-6 flex flex-col items-center gap-8">
+    <div className="w-full max-w-7xl mx-auto p-6 flex flex-col items-center gap-8">
       <motion.div
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -60,9 +82,9 @@ const WorldSelectionScreen: React.FC<WorldSelectionScreenProps> = ({ onSelectWor
         <p className="text-slate-500 font-medium italic">¡Sube de nivel para desbloquear nuevos desafíos!</p>
       </motion.div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full mt-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 w-full mt-4">
         {worlds.map((world, idx) => {
-          const isLocked = !unlockedLevels.includes(world.levelIndex);
+          const isLocked = false;
           
           return (
             <motion.button

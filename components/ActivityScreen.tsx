@@ -16,7 +16,7 @@ interface ActivityScreenProps {
   isTransitioning: boolean;
 }
 
-const ImageWithLoader: React.FC<{ src: string, alt: string, className: string }> = ({ src, alt, className }) => {
+const ImageWithLoader: React.FC<{ src: string, alt: string, className: string, emoji?: string }> = ({ src, alt, className, emoji }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
@@ -35,14 +35,8 @@ const ImageWithLoader: React.FC<{ src: string, alt: string, className: string }>
         </div>
       )}
       {error ? (
-        <div className="flex flex-col items-center justify-center p-8 text-slate-400 gap-4">
-          <p className="text-sm">No pudimos cargar la imagen</p>
-          <button 
-            onClick={handleRetry}
-            className="px-4 py-2 bg-sky-500 text-white rounded-full hover:bg-sky-600 transition"
-          >
-            Reintentar
-          </button>
+        <div className="flex flex-col items-center justify-center p-8 text-8xl md:text-9xl">
+          <span>{emoji || '🔤'}</span>
         </div>
       ) : (
         <img
@@ -74,6 +68,7 @@ const ActivityScreen: React.FC<ActivityScreenProps> = ({
   const isCorrect = selectedAnswer === activity.correctAnswer;
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
+  const [voiceError, setVoiceError] = useState<string | null>(null);
   const [buildWordState, setBuildWordState] = useState<string[]>([]);
   const stopListenRef = useRef<(() => void) | null>(null);
   
@@ -86,6 +81,9 @@ const ActivityScreen: React.FC<ActivityScreenProps> = ({
     }
     setTranscript('');
     setIsListening(false);
+    if (voiceError !== "Por favor, permite el acceso al micrófono en tu navegador.") {
+        setVoiceError(null);
+    }
   }, [activity]);
 
   const startListening = () => {
@@ -93,6 +91,7 @@ const ActivityScreen: React.FC<ActivityScreenProps> = ({
     
     setIsListening(true);
     setTranscript('');
+    setVoiceError(null);
     
     stopListenRef.current = listen(
       (result) => {
@@ -102,6 +101,13 @@ const ActivityScreen: React.FC<ActivityScreenProps> = ({
       },
       () => {
         setIsListening(false);
+      },
+      (error) => {
+        if (error === 'not-allowed') {
+          setVoiceError("Permiso denegado. Haz clic en el icono del candado o cámara en la barra de direcciones de tu navegador, permite el acceso al micrófono y vuelve a intentarlo.");
+        } else {
+          setVoiceError("Hubo un error con el reconocimiento de voz.");
+        }
       }
     );
   };
@@ -239,6 +245,7 @@ const ActivityScreen: React.FC<ActivityScreenProps> = ({
             <ImageWithLoader 
               src={activity.imageUrl} 
               alt="Actividad" 
+              emoji={activity.emoji}
               className="max-h-[150px] sm:max-h-[250px] md:max-h-[350px] lg:max-h-[450px] w-auto h-auto object-contain p-1 md:p-2 transition-transform duration-700 group-hover:scale-105"
             />
           ) : null;
@@ -291,6 +298,17 @@ const ActivityScreen: React.FC<ActivityScreenProps> = ({
           <p className="text-xl font-bold text-red-500 animate-pulse mb-2">
             🎤 Respuesta por voz obligatoria
           </p>
+          {voiceError && (
+            <div className="flex flex-col gap-2 items-center mb-4">
+              <p className="text-lg font-bold text-red-600 bg-red-100 p-2 rounded-lg text-center">{voiceError}</p>
+              <button 
+                onClick={startListening} 
+                className="bg-sky-500 text-white py-2 px-4 rounded-full text-sm font-bold shadow-md hover:bg-sky-600 transition-all hover:scale-105"
+              >
+                  Reintentar
+              </button>
+            </div>
+          )}
           <AnimatePresence mode="wait">
             {selectedAnswer === null ? (
               <motion.button

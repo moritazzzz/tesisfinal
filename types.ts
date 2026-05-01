@@ -54,12 +54,16 @@ export enum Difficulty {
   EASY = 'Fácil',
   MEDIUM = 'Medio',
   HARD = 'Difícil',
+  EXPERT = 'Experto',
+  MASTER = 'Maestro',
 }
 
 export enum LevelId {
   EASY = 'easy',
   MEDIUM = 'medium',
   HARD = 'hard',
+  EXPERT = 'expert',
+  MASTER = 'master',
 }
 
 export enum FontSize {

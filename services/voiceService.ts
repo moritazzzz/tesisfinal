@@ -126,11 +126,16 @@ const speakWithBrowserTTS = (text: string): Promise<void> => {
   });
 };
 
-export const listen = (onResult: (text: string) => void, onEnd: () => void): () => void => {
+export const listen = (
+  onResult: (text: string) => void, 
+  onEnd: () => void, 
+  onError?: (error: string) => void
+): () => void => {
   const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
   
   if (!SpeechRecognition) {
     console.error("Speech recognition not supported in this browser.");
+    if (onError) onError("Unsupported browser");
     onEnd();
     return () => {};
   }
@@ -151,6 +156,7 @@ export const listen = (onResult: (text: string) => void, onEnd: () => void): () 
 
   recognition.onerror = (event: any) => {
     console.error("Speech recognition error:", event.error);
+    if (onError) onError(event.error);
     onEnd();
   };
 
@@ -158,6 +164,7 @@ export const listen = (onResult: (text: string) => void, onEnd: () => void): () 
     recognition.start();
   } catch (e) {
     console.error("Error starting recognition:", e);
+    if (onError) onError("Error starting recognition");
     onEnd();
   }
 

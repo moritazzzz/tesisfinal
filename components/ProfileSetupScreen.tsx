@@ -282,17 +282,27 @@ const ProfileSetupScreen: React.FC<ProfileSetupScreenProps> = ({ onSetupComplete
                             ))}
                         </div>
                     </div>
-                        <div>
-                            <FormLabel htmlFor="difficulty">Dificultad de Sesión</FormLabel>
-                            <select 
-                                id="difficulty" 
-                                value={difficulty} 
-                                onChange={e => setDifficulty(e.target.value as Difficulty)} 
-                                className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400"
-                            >
-                                {DIFFICULTY_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-                            </select>
+                    <div>
+                        <FormLabel required>Dificultad de Sesión</FormLabel>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                            {DIFFICULTY_OPTIONS.map(d => (
+                                <button
+                                    type="button"
+                                    key={d}
+                                    onClick={() => setDifficulty(d as Difficulty)}
+                                    className={`p-4 border rounded-2xl text-center transition-all transform hover:scale-105 ${difficulty === d ? `${THEME_CLASSES[themeColor].bg} text-white shadow-lg ring-4 ring-offset-2 ${THEME_CLASSES[themeColor].ring}` : 'bg-slate-50 border-slate-200 text-slate-600'}`}
+                                >
+                                    <div className="text-4xl mb-2">
+                                        {d === Difficulty.EASY ? '🐢' : 
+                                         d === Difficulty.MEDIUM ? '🐇' : 
+                                         d === Difficulty.HARD ? '🚀' :
+                                         d === Difficulty.EXPERT ? '⚡' : '👑'}
+                                    </div>
+                                    <div className="font-bold text-lg">{d}</div>
+                                </button>
+                            ))}
                         </div>
+                    </div>
                         <div>
                             <FormLabel htmlFor="learningStyle">Estilo de Aprendizaje</FormLabel>
                             <select 

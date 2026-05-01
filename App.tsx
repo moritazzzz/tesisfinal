@@ -252,6 +252,8 @@ function AppContent() {
               [Difficulty.EASY]: { worldId: Difficulty.EASY, completedNodes: [], unlockedNodes: ['node_0'], currentScore: 0 },
               [Difficulty.MEDIUM]: { worldId: Difficulty.MEDIUM, completedNodes: [], unlockedNodes: ['node_0'], currentScore: 0 },
               [Difficulty.HARD]: { worldId: Difficulty.HARD, completedNodes: [], unlockedNodes: ['node_0'], currentScore: 0 },
+              [Difficulty.EXPERT]: { worldId: Difficulty.EXPERT, completedNodes: [], unlockedNodes: ['node_0'], currentScore: 0 },
+              [Difficulty.MASTER]: { worldId: Difficulty.MASTER, completedNodes: [], unlockedNodes: ['node_0'], currentScore: 0 },
             },
             history: [],
             badges: [], // Init empty badges
@@ -349,7 +351,7 @@ function AppContent() {
       } else {
         setGameState(GameState.LOADING);
         try {
-          const activity = await generateActivity(currentUserProfile!.preferredDifficulty || Difficulty.EASY, currentUserProfile!);
+          const activity = await generateActivity(selectedWorld || Difficulty.EASY, currentUserProfile!);
           setCurrentActivity(activity);
           setGameState(GameState.ACTIVITY);
         } catch (error) {
@@ -402,10 +404,16 @@ function AppContent() {
         // If final node, show celebration
         if (nodeIndex === totalNodes - 1) {
             // Unlock next difficulty level
-            const difficultyToLevelMap = { [Difficulty.EASY]: 1, [Difficulty.MEDIUM]: 2, [Difficulty.HARD]: 3 };
+            const difficultyToLevelMap = { 
+                [Difficulty.EASY]: 1, 
+                [Difficulty.MEDIUM]: 2, 
+                [Difficulty.HARD]: 3, 
+                [Difficulty.EXPERT]: 4, 
+                [Difficulty.MASTER]: 5 
+            };
             const currentLevel = difficultyToLevelMap[selectedWorld];
             const nextLevel = currentLevel + 1;
-            if (nextLevel <= 3 && !updatedProfile.unlockedLevels.includes(nextLevel)) {
+            if (nextLevel <= 5 && !updatedProfile.unlockedLevels.includes(nextLevel)) {
                 updatedProfile.unlockedLevels = [...updatedProfile.unlockedLevels, nextLevel];
                 // Also update profile in the allProfiles list
                 setAllProfiles(prev => prev.map(p => p.id === updatedProfile.id ? updatedProfile : p));

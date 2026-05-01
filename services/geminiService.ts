@@ -93,74 +93,63 @@ export const generateActivity = async (difficulty: Difficulty, profile: UserProf
     let levelId = LevelId.EASY;
     if (difficulty === Difficulty.MEDIUM) levelId = LevelId.MEDIUM;
     if (difficulty === Difficulty.HARD) levelId = LevelId.HARD;
+    if (difficulty === Difficulty.EXPERT) levelId = LevelId.EXPERT;
+    if (difficulty === Difficulty.MASTER) levelId = LevelId.MASTER;
 
     try {
-        const easyGames = [ActivityType.CHOOSE_WORD, ActivityType.SAY_NAME, ActivityType.FIND_OPTION];
-        const mediumGames = [ActivityType.REPEAT_WORD, ActivityType.LISTEN_SAY, ActivityType.REPEAT_SYLLABLES];
-        const hardGames = [ActivityType.COMPLETE_WORD, ActivityType.MISSING_LETTER, ActivityType.BUILD_FROM_IMAGE];
+        // Map activity types to difficulty levels explicitly
+        const DIFFICULTY_MAP: Record<LevelId, ActivityType[]> = {
+            [LevelId.EASY]: [ActivityType.SAY_NAME],
+            [LevelId.MEDIUM]: [ActivityType.CHOOSE_WORD],
+            [LevelId.HARD]: [ActivityType.BUILD_FROM_IMAGE, ActivityType.COMPLETE_WORD],
+            [LevelId.EXPERT]: [ActivityType.BUILD_FROM_IMAGE, ActivityType.COMPLETE_WORD, ActivityType.MISSING_LETTER],
+            [LevelId.MASTER]: [ActivityType.BUILD_FROM_IMAGE]
+        };
 
-        let activityType: ActivityType;
+        const possibleActivityTypes = DIFFICULTY_MAP[levelId];
+        activityType = possibleActivityTypes[Math.floor(Math.random() * possibleActivityTypes.length)];
+
         let specificPrompt = '';
         let customInstruction = '';
+        let difficultyInstructions = '';
 
         if (levelId === LevelId.EASY) {
-            activityType = easyGames[Math.floor(Math.random() * easyGames.length)];
-            if (activityType === ActivityType.CHOOSE_WORD) {
-                customInstruction = `¡Hola ${displayName}! Elige la palabra correcta para la imagen.`;
-                specificPrompt = "Juego: Elige la palabra correcta. Proporciona 4 opciones simples.";
-            } else if (activityType === ActivityType.SAY_NAME) {
-                customInstruction = `¡Hola ${displayName}! ¿Cómo se llama lo que ves en la imagen?`;
-                specificPrompt = "Juego: Di el nombre de la imagen. El niño debe decir el nombre del objeto.";
-            } else {
-                customInstruction = `¡Hola ${displayName}! Encuentra la opción que corresponde a la imagen.`;
-                specificPrompt = "Juego: Encuentra la opción correcta. Similar a elegir palabra pero con distractores fonológicos (ej: 'pato' vs 'gato').";
-            }
+            customInstruction = `¡Hola ${displayName}! Mira, esto es un `;
+            specificPrompt = "Juego: RECONOCIMIENTO Y REPETICIÓN. Muestra un objeto simple y pide al niño que diga su nombre. El asistente da el nombre y deletrea sílaba por sílaba.";
+            difficultyInstructions = "FÁCIL: El asistente ayuda activamente, dice la palabra completa y luego deletrea sílaba por sílaba con pausas claras: 'man - za - na'.";
         } else if (levelId === LevelId.MEDIUM) {
-            activityType = mediumGames[Math.floor(Math.random() * mediumGames.length)];
-            if (activityType === ActivityType.REPEAT_WORD) {
-                customInstruction = `¡Hola ${displayName}! Escucha con atención y repite la palabra.`;
-                specificPrompt = "Juego: Repite la palabra. El niño debe escuchar y repetir una palabra clara.";
-            } else if (activityType === ActivityType.LISTEN_SAY) {
-                customInstruction = `¡Hola ${displayName}! Escucha el sonido y dime qué es.`;
-                specificPrompt = "Juego: Escucha y di. Describe un objeto por su sonido o función y el niño dice el nombre.";
-            } else {
-                customInstruction = `¡Hola ${displayName}! Vamos a decir esta palabra por trocitos. Repite las sílabas.`;
-                specificPrompt = "Juego: Repite sílabas. Divide una palabra en sílabas (ej: 'ca-sa').";
-            }
+            customInstruction = `¡Hola ${displayName}! ¿Cómo se llama lo que ves? Elige la opción correcta.`;
+            specificPrompt = "Juego: ASOCIACIÓN IMAGEN-PALABRA. Presenta la imagen y 4 opciones escritas (1 correcta, 3 distractores fáciles).";
+            difficultyInstructions = "MEDIO: El niño debe identificar la palabra correcta mirando la imagen.";
         } else {
-            activityType = hardGames[Math.floor(Math.random() * hardGames.length)];
-            if (activityType === ActivityType.COMPLETE_WORD) {
-                customInstruction = `¡Hola ${displayName}! A esta palabra le falta un trocito. ¿Puedes completarla?`;
-                specificPrompt = "Juego: Completa la palabra. Falta una sílaba (ej: 'ma-po-sa' falta 'ri').";
-            } else if (activityType === ActivityType.MISSING_LETTER) {
-                customInstruction = `¡Hola ${displayName}! ¿Qué letra falta en esta palabra?`;
-                specificPrompt = "Juego: Di la letra faltante. Falta una sola letra (ej: 'pe_ro' falta 'r'). Proporciona 3 opciones de letras.";
-            } else {
-                customInstruction = `¡Hola ${displayName}! Construye la palabra completa usando la imagen.`;
-                specificPrompt = "Juego: Construye la palabra desde la imagen. El niño debe decir o formar la palabra completa viendo la imagen.";
-            }
+            customInstruction = `¡Hola ${displayName}! Construye o completa la palabra para esta imagen.`;
+            specificPrompt = "Juego: CONSTRUCCIÓN DE PALABRAS. Presenta la imagen y pide formar la palabra completa (ordenar sílabas o completar letras).";
+            difficultyInstructions = `${levelId === LevelId.HARD ? 'DIFÍCIL' : levelId === LevelId.EXPERT ? 'EXPERTO' : 'MAESTRO'}: No dar pistas directas. El niño debe construir activamente la palabra.`;
         }
 
         const promptText = `
             Eres un experto en terapia de lenguaje infantil. Crea una actividad para un niño de nivel de dificultad '${difficulty}' y capacidad lingüística '${profile.level}'.
             
+            TIPO DE ACTIVIDAD: ${activityType}
             ${specificPrompt}
+            ${difficultyInstructions}
             
             ACTIVIDADES REALIZADAS ANTERIORMENTE (EVITA REPETIR ESTAS):
             ${sessionHistory && sessionHistory.length > 0 ? sessionHistory.map(h => `- ${h.instruction}`).join('\n') : "Ninguna."}
 
             REGLAS IMPORTANTES:
-            1. La instrucción DEBE ser exactamente: "${customInstruction}"
-            2. El tipo DEBE ser: "${activityType}"
-            3. USA VARIEDAD: Nunca repitas la misma palabra o concepto si es posible. Elige palabras nuevas, interesantes y educativas adecuadas para niños.
-            4. CALIDAD SEMÁNTICA: La palabra elegida debe tener una imagen fácil de representar (objetos concretos, animales, acciones diarias).
+            1. CONSISTENCIA: LA IMAGEN, EL EMOJI, Y LA PALABRA DEBEN COINCIDIR EXACTAMENTE.
+            2. La instrucción DEBE comenzar con: "${customInstruction}"
+            3. La instrucción DEBE terminar con: "¡Repite conmigo la palabra!"
+            4. El tipo DEBE ser: "${activityType}"
             5. ADAPTACIÓN AL NIVEL:
-               - Si el nivel es '${SyllabicLevel.PRESILABICO}': Usa palabras muy cortas, imágenes claras y mucha asociación visual.
-               - Si el nivel es '${SyllabicLevel.SILABICO}': Enfócate en la segmentación silábica, sonidos iniciales y rimas.
-               - Si el nivel es '${SyllabicLevel.ALFABETICO}': Enfócate en sílabas complejas, discriminación de letras y construcción de palabras enteras.
+               - ${SyllabicLevel.PRESILABICO}: Palabras cortas, asociación visual fuerte.
+               - ${SyllabicLevel.SILABICO}: Sílabas, sonidos iniciales.
+               - ${SyllabicLevel.ALFABETICO}: Ortografía, sílabas complejas.
             6. Para 'repeat_syllables', incluye el array 'syllables'.
-            7. Para 'missing_letter', incluye 'options' con 3 letras.
-            8. Incluye un emoji representativo en 'emoji'.
+            7. Para 'missing_letter' o 'complete_word', incluye 'options' o 'missingLetters' (3 opciones).
+            8. Incluye un emoji representativo y coherente con la palabra en 'emoji'.
+            ${levelId === LevelId.EASY ? '9. Para nivel FÁCIL: El asistente DEBE pronunciar la palabra completa y luego deletrearla sílaba por sílaba con una pausa clara entre ellas: "man - za - na".' : ''}
             
             Responde solo JSON.
         `;
